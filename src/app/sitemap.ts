@@ -1,8 +1,7 @@
 import type {MetadataRoute} from "next";
 import {prisma} from "@/lib/prisma";
 
-// Query the database at request time so local/preview builds never snapshot
-// content from a possibly remote or production MongoDB database.
+
 export const dynamic = "force-dynamic";
 
 const origin=(process.env.NEXT_PUBLIC_APP_URL||"http://localhost:3000").replace(/\/$/,"");
