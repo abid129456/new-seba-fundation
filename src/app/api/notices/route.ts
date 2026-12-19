@@ -1,0 +1,1 @@
+import { createNgoHandlers } from "@/server/services/ngo.handlers"; export const runtime="nodejs"; export const GET=(r:Request)=>createNgoHandlers().listNotices(r); export const POST=(r:Request)=>createNgoHandlers().saveNotice(r);

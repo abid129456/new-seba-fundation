@@ -1,0 +1,1 @@
+import { NgoContentEditor } from "@/components/ngo-admin"; export default async function Page({params}:{params:Promise<{id:string}>}){return <NgoContentEditor entity="programs" id={(await params).id}/>}

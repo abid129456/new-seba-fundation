@@ -1,0 +1,13 @@
+"use client";
+import Link from "next/link";
+import {usePathname,useRouter} from "next/navigation";
+import {useEffect,useState} from "react";
+import {Menu,X,PanelLeftClose,PanelLeftOpen} from "lucide-react";
+import {LanguageSwitcher,useLanguage} from "@/i18n/language";
+const links=[["adminDashboard","/admin"],["adminDonations","/admin/donations"],["adminPrograms","/admin/programs"],["adminEvents","/admin/events"],["adminVolunteers","/admin/volunteers"],["adminUsers","/admin/users"],["adminNotices","/admin/notices"],["adminMessages","/admin/messages"],["adminGallery","/admin/gallery"],["adminReports","/admin/reports"],["adminSettings","/admin/settings"]];
+export function AdminFrame({children,name,role}:{children:React.ReactNode;name:string;role:string}){
+ const path=usePathname(),router=useRouter(),{t}=useLanguage();const [open,setOpen]=useState(false),[collapsed,setCollapsed]=useState(false);
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[]);
+ async function logout(){await fetch("/api/auth/logout",{method:"POST"});router.replace("/")}
+ return <div className={`admin-shell ${collapsed?"admin-collapsed":""}`}><button className="admin-mobile-toggle" aria-label={t("adminNavigationLabel")} onClick={()=>setOpen(true)}><Menu/></button><div className={`admin-overlay ${open?"shown":""}`} onClick={()=>setOpen(false)} aria-hidden="true"/><aside className={`admin-sidebar ${open?"drawer-open":""}`}><div className="admin-side-head"><Link className="admin-brand" href="/">seba<span>.</span><small>FOUNDATION</small></Link><button className="admin-close" aria-label={t("close")} onClick={()=>setOpen(false)}><X/></button></div><nav aria-label={t("adminNavigationLabel")}>{links.map(([label,url])=><Link key={url} href={url} onClick={()=>setOpen(false)} aria-current={path===url||url!=="/admin"&&path.startsWith(url)?"page":undefined} className={path===url||url!=="/admin"&&path.startsWith(url)?"active":""}>{t(label)}</Link>)}</nav><Link className="admin-back" href="/" onClick={()=>setOpen(false)}>← {t("backToWebsite")}</Link><button className="admin-back" onClick={()=>void logout()}>{t("signOut")}</button></aside><section className="admin-workspace"><header className="admin-top"><button className="admin-collapse" aria-label={collapsed?t("expandSidebar"):t("collapseSidebar")} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button><span>{t("foundationAdministration")}</span><span>{name} · {role.replaceAll("_"," ")}</span><LanguageSwitcher/></header>{children}</section></div>
+}

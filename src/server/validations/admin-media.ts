@@ -1,0 +1,4 @@
+import {z} from "zod";
+const optionalUrl=z.string().url().max(2048).refine(value=>{try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password}catch{return false}}).or(z.literal("")).optional();
+export const galleryMetadataSchema=z.object({title:z.string().trim().max(160),caption:z.string().trim().max(1000),altText:z.string().trim().max(300)});
+export const settingsSchema=z.object({foundationName:z.string().trim().min(2).max(160),logoUrl:optionalUrl,shortDescription:z.string().trim().max(500),missionStatement:z.string().trim().max(5000),contactEmail:z.union([z.string().email().max(254),z.literal("")]),phone:z.string().trim().max(40),address:z.string().trim().max(500),facebookUrl:optionalUrl,instagramUrl:optionalUrl,youtubeUrl:optionalUrl,websiteUrl:optionalUrl});

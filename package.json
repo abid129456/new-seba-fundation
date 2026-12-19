@@ -1,0 +1,43 @@
+{
+  "name": "seba-foundation",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts",
+    "test": "cross-env NODE_ENV=test node --import tsx --test --test-isolation=none src/server/lib/auth.test.ts src/server/services/auth.service.test.ts src/server/services/auth.handlers.test.ts src/server/services/users.handlers.test.ts src/server/services/ngo.service.test.ts src/server/services/reports.service.test.ts src/server/services/sslcommerz.service.test.ts src/server/utils/image-upload.test.ts src/i18n/preference.test.ts src/components/public-brand-contacts.test.tsx src/server/services/admin-media.handlers.test.ts src/server/validations/admin-media.test.ts",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "db:users:migrate": "tsx scripts/migrate-users.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "@tailwindcss/postcss": "^4.1.11",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^16.6.1",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.7",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "tailwindcss": "^4.1.11",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.7",
+    "@typescript-eslint/parser": "^8.42.0",
+    "cross-env": "^7.0.3",
+    "eslint": "^9.34.0",
+    "prisma": "^6.19.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.8.3"
+  }
+}

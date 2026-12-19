@@ -1,0 +1,1 @@
+import { createNgoHandlers } from "@/server/services/ngo.handlers"; const h=createNgoHandlers(); export const runtime="nodejs"; type C={params:Promise<{id:string}>}; export async function GET(r:Request,c:C){return h.getDonation(r,(await c.params).id)} export async function PATCH(r:Request,c:C){return h.updateDonation(r,(await c.params).id)}

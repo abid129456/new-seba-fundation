@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(USER)
+  status       AccountStatus @default(ACTIVE)
+  // Retained for backward compatibility with records created before status was introduced.
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  sessionVersion Int     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum UserRole {
+  USER
+  VOLUNTEER
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+  STAFF
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+model PasswordResetToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Program {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  title           String
+  slug            String   @unique
+  shortDescription String
+  description     String
+  coverImage      String?
+  category        String
+  goalAmount      Float    @default(0)
+  raisedAmount    Float    @default(0)
+  startDate       DateTime?
+  endDate         DateTime?
+  status          PublishStatus @default(DRAFT)
+  isFeatured      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, isFeatured, createdAt])
+  @@index([category])
+}
+
+model Event {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  slug        String   @unique
+  description String
+  bannerImage String?
+  location    String
+  startDate   DateTime
+  endDate     DateTime
+  programId   String?  @db.ObjectId
+  status      PublishStatus @default(DRAFT)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, startDate])
+  @@index([programId])
+}
+
+model Donation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  donorName     String
+  donorEmail    String
+  donorPhone    String?
+  amount        Float
+  currency      String   @default("BDT")
+  paymentMethod String   @default("MANUAL")
+  transactionId String?  @unique
+  paymentStatus String?
+  gatewayValidationId String?
+  programId     String?  @db.ObjectId
+  userId        String?  @db.ObjectId
+  isAnonymous   Boolean  @default(false)
+  status        DonationStatus @default(PENDING)
+  verifiedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([programId])
+}
+
+model VolunteerApplication {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String?  @db.ObjectId
+  fullName    String
+  email       String
+  phone       String
+  address     String
+  skills      String[]
+  interests   String[]
+  availability String
+  motivation  String
+  status      VolunteerStatus @default(PENDING)
+  adminNote   String?
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Notice {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  slug        String   @unique
+  content     String
+  isPublished Boolean  @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, expiresAt, createdAt])
+}
+
+model ContactMessage {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String
+  phone       String?
+  subject     String
+  message     String
+  status      ContactStatus @default(NEW)
+  adminReply  String?
+  repliedAt   DateTime?
+  handledById String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model GalleryAsset {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  publicId    String   @unique
+  url         String
+  filename    String
+  title       String   @default("")
+  caption     String   @default("")
+  altText     String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
+model FoundationSettings {
+  id                String   @id @default("000000000000000000000001") @map("_id") @db.ObjectId
+  foundationName    String   @default("Seba Foundation")
+  logoUrl           String?
+  shortDescription  String   @default("")
+  missionStatement  String   @default("")
+  contactEmail      String   @default("")
+  phone             String   @default("")
+  address           String   @default("")
+  facebookUrl       String   @default("")
+  instagramUrl      String   @default("")
+  youtubeUrl        String   @default("")
+  websiteUrl        String   @default("")
+  updatedAt         DateTime @updatedAt
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum DonationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  REFUNDED
+}
+
+enum VolunteerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ACTIVE
+  INACTIVE
+}
+
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  REPLIED
+  CLOSED
+}

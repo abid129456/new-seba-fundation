@@ -1,0 +1,1 @@
+import { createNgoHandlers } from "@/server/services/ngo.handlers"; const h=createNgoHandlers(); export const runtime="nodejs"; export const GET=(r:Request)=>h.listDonations(r); export const POST=(r:Request)=>h.createDonation(r);

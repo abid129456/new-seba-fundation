@@ -1,0 +1,1 @@
+export default function GalleryLoading(){return <main className="ngo-page public-gallery" aria-busy="true"><div className="ngo-hero"><p className="eyebrow">Stories in pictures</p><h1>Our Gallery</h1></div><div className="public-gallery-grid" aria-label="Loading gallery">{Array.from({length:6},(_,i)=><div className="gallery-skeleton" key={i}/>)}</div></main>}
